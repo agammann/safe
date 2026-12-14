@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.3
+
+- Try a fictional café report offline without running a network check or changing saved history.
+- Show the limits of browser checks and use the package version for the sidebar and exported reports.
+
 ## 1.0.2
 
 - Align the current Tabler core and Icons attribution with the installed packages while retaining their license notices.

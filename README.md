@@ -4,7 +4,7 @@
 
 [Open Safe](https://safe.alx21.chatgpt.site) · [User guide](docs/user-guide.md) · [Development guide](docs/development.md) · [Report a bug](https://github.com/agammann/safe/issues)
 
-The [1.0.2 source release](https://github.com/agammann/safe/releases/tag/v1.0.2) and this checkout both use version 1.0.2. The [hosted app](https://safe.alx21.chatgpt.site) displayed 1.0.1 when checked on 2026-12-14. Check the sidebar for the version you are using. A source release does not update the hosted app.
+Download the [latest source release](https://github.com/agammann/safe/releases/latest). The hosted app is deployed separately. Check the sidebar for the version of the build you are using.
 
 Safe helps you understand what your WiFi connection could reveal. Open the website, run a check, and get a plain language report based on three small HTTPS requests from your browser.
 
