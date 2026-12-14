@@ -30,6 +30,7 @@ import {
   exportReport,
   STORAGE_KEY,
   MAX_CHECKS,
+  VERSION,
 } from "./storage.js";
 
 const PAGES = [
@@ -169,6 +170,45 @@ function Unknowns() {
     </div>
   );
 }
+function OfflineExample() {
+  const dialog = useRef(null);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn mt-3 align-self-start"
+        onClick={() => dialog.current.showModal()}
+      >
+        Try offline example
+      </button>
+      <dialog ref={dialog} className="offline-example" aria-labelledby="example-title">
+        <div className="d-flex justify-content-between align-items-center gap-2">
+          <h3 id="example-title" className="m-0">Fictional WiFi report</h3>
+          <button className="btn btn-sm" onClick={() => dialog.current.close()}>
+            Close example
+          </button>
+        </div>
+        <p className="my-3">
+          These numbers are invented. No requests were sent to test your
+          connection and nothing was added to your checks.
+        </p>
+        <div className="card finding-list mb-3">
+          <Finding
+            icon={IconLock}
+            title="Example café · 3 of 3 requests completed"
+            summary="Imagine three HTTPS requests using TLS 1.3 took 32, 48 and 70 ms. The median is 48 ms."
+          >
+            The middle time describes only those requests. It cannot tell you
+            the WiFi signal strength or download speed. TLS protects the
+            contents in transit, but timing and traffic volume may be visible.
+          </Finding>
+        </div>
+        <Unknowns />
+      </dialog>
+    </>
+  );
+}
+
 function Guide() {
   return (
     <>
@@ -489,7 +529,7 @@ export function App() {
             Clarity, wherever you connect.
             <span>Home. Work. Everywhere WiFi.</span>
           </p>
-          <span className="version">Safe 1.0.2</span>
+          <span className="version">Safe {VERSION}</span>
         </div>
       </aside>
       {menuOpen ? (
@@ -654,6 +694,7 @@ export function App() {
                       </button>
                     </span>
                   </div>
+                  {!running && <OfflineExample />}
                   {running ? (
                     <div
                       className="check-progress"
@@ -774,31 +815,34 @@ export function App() {
                   <IconDownload size={17} /> Export report
                 </button>
               </div>
-              <div className="report-summary card">
-                <div>
-                  <span className="eyebrow">CONNECTION CHECK</span>
-                  <h2>
-                    {selected.summary.successful === 3
-                      ? "All 3 test requests completed"
-                      : selected.summary.successful
-                        ? `${selected.summary.successful} of 3 test requests completed`
-                        : "We couldn’t complete the test requests"}
-                  </h2>
-                  <p>
-                    {selected.summary.successful
-                      ? "The findings below apply to these browser requests. Other apps and destinations may behave differently."
-                      : "This can happen because of connectivity, filtering, browser settings, or service availability. It does not establish an attack."}
-                  </p>
+              <div className="report-overview">
+                <div className="report-summary card">
+                  <div>
+                    <span className="eyebrow">CONNECTION CHECK</span>
+                    <h2>
+                      {selected.summary.successful === 3
+                        ? "All 3 test requests completed"
+                        : selected.summary.successful
+                          ? `${selected.summary.successful} of 3 test requests completed`
+                          : "We couldn’t complete the test requests"}
+                    </h2>
+                    <p>
+                      {selected.summary.successful
+                        ? "The findings below apply to these browser requests. Other apps and destinations may behave differently."
+                        : "This can happen because of connectivity, filtering, browser settings, or service availability. It does not establish an attack."}
+                    </p>
+                  </div>
+                  <span
+                    className={`summary-icon ${selected.summary.successful ? "" : "incomplete"}`}
+                  >
+                    {selected.summary.successful ? (
+                      <IconActivityHeartbeat size={38} />
+                    ) : (
+                      <IconQuestionMark size={38} />
+                    )}
+                  </span>
                 </div>
-                <span
-                  className={`summary-icon ${selected.summary.successful ? "" : "incomplete"}`}
-                >
-                  {selected.summary.successful ? (
-                    <IconActivityHeartbeat size={38} />
-                  ) : (
-                    <IconQuestionMark size={38} />
-                  )}
-                </span>
+                <Unknowns />
               </div>
               <div className="stats-grid">
                 <div className="card stat-card">
@@ -955,7 +999,6 @@ export function App() {
                       </p>
                     </div>
                   </div>
-                  <Unknowns />
                 </div>
               </div>
               <details className="card evidence-detail">

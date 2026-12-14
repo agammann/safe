@@ -4,13 +4,19 @@
 
 [Open Safe](https://safe.alx21.chatgpt.site) · [User guide](docs/user-guide.md) · [Development guide](docs/development.md) · [Report a bug](https://github.com/agammann/safe/issues)
 
-Safe 1.0.2 helps you understand what your WiFi connection could reveal. Open the website, run a check, and get a plain language report based on three small HTTPS requests from your browser.
+The [1.0.2 source release](https://github.com/agammann/safe/releases/tag/v1.0.2) and this checkout both use version 1.0.2. The [hosted app](https://safe.alx21.chatgpt.site) displayed 1.0.1 when checked on 2026-12-14. Check the sidebar for the version you are using. A source release does not update the hosted app.
+
+Safe helps you understand what your WiFi connection could reveal. Open the website, run a check, and get a plain language report based on three small HTTPS requests from your browser.
 
 No installation, account, or API key is needed to use the public website.
 
 ![Safe's WiFi check screen with sidebar navigation and a Check my WiFi button](docs/safe-desktop.png)
 
 ## Use Safe
+
+In this checkout, choose **Try offline example** to read a fictional café report without testing your network. Once the app loads, the example works offline. It leaves your saved history and draft label alone. Choose **Close example** to return.
+
+For a real check, follow these steps.
 
 1. Connect your device to the WiFi you want to check.
 2. Open [Safe](https://safe.alx21.chatgpt.site) and optionally give the check a short label. Avoid personal information in labels.

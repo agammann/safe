@@ -33,6 +33,9 @@ const run=async(page,label)=>{
  await page.getByLabel('Label this check').fill(label);
  await page.getByRole('button',{name:'Check my WiFi',exact:true}).click();
  await page.locator('.report-summary').waitFor();
+ assert.equal(await page.locator('.report-overview > .card').count(),2);
+ assert.equal(await page.locator('.report-overview .unknown-list p').count(),4);
+ assert(await page.locator('.report-overview .evidence-unknown').isVisible());
 };
 const nav=async(page,label)=>{
  if(await page.getByRole('button',{name:'Open navigation',exact:true}).isVisible())await page.getByRole('button',{name:'Open navigation',exact:true}).click();
@@ -52,6 +55,37 @@ try{
  }));
  assert.deepEqual(decoded,{width:64,height:64});assert.deepEqual(iconErrors,[]);assert.deepEqual(missingAssets,[]);
  passed.push('Explicit built favicon loads and decodes with no console errors or missing same-origin assets');await iconContext.close();
+ const offline=await browser.newContext({serviceWorkers:'block'});
+ const blocked=[];
+ await offline.route('**/*',route=>{
+  if(route.request().url().startsWith(url))return route.continue();
+  blocked.push(route.request().resourceType());
+  return route.abort();
+ });
+ const demo=await offline.newPage();
+ await demo.goto(url);
+ assert.equal(await demo.locator('.version').textContent(),`Safe ${version}`);
+ await offline.setOffline(true);
+ await demo.getByLabel('Label this check').fill('Fictional draft');
+ const openExample=demo.getByRole('button',{name:'Try offline example'});
+ for(const width of [1440,390,320]){
+  await demo.setViewportSize({width,height:844});
+  await openExample.press('Enter');
+  const dialog=demo.getByRole('dialog',{name:'Fictional WiFi report'});
+  await dialog.getByText('Why this matters').click();
+  assert.match(await dialog.innerText(),/median is 48 ms/);
+  assert.equal(await dialog.locator('.unknown-list p').count(),4);
+  assert.equal(await dialog.locator('.evidence-measured').count(),0);
+  assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  if(width===390)await demo.keyboard.press('Escape');
+  else await dialog.getByRole('button',{name:'Close example'}).click();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await demo.getByLabel('Label this check').inputValue(),'Fictional draft');
+  assert.equal(await demo.evaluate(()=>localStorage.getItem('safe.checks.v1')),null);
+ }
+ assert.deepEqual(blocked,[]);
+ await offline.close();
+ passed.push('Offline fictional example preserves draft and history with zero external requests');
  const normal=await pageFor();
  await run(normal.page,'Fictional before');await run(normal.page,'Fictional after');
  assert.equal(normal.count(),6);await nav(normal.page,'Compare checks');

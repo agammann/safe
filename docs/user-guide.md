@@ -16,6 +16,8 @@ You can cancel a check while it is running. A cancelled check does not save a ne
 
 ## Read a report
 
+Read the connection summary together with **What this check cannot verify**. Even three successful requests leave those questions open.
+
 | Result | How to interpret it |
 | --- | --- |
 | HTTPS responses | How many of the three diagnostic requests returned a valid response. Three successes apply to those requests, not every app or website. |

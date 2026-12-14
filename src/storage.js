@@ -1,4 +1,6 @@
+import metadata from "../package.json" with { type: "json" };
 import { summarize } from "./check.js";
+export const VERSION = metadata.version;
 export const STORAGE_KEY = "safe.checks.v1";
 export const MAX_CHECKS = 20;
 const MAX_STORAGE_BYTES = 100000;
@@ -157,7 +159,7 @@ export function exportReport(check) {
   return JSON.stringify(
     {
       product: "Safe",
-      version: "1.0.2",
+      version: VERSION,
       scope: "Browser connection check, not a WiFi security certification",
       provider: "Cloudflare diagnostic endpoint",
       publicIp: "Not included",

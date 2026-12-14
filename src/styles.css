@@ -616,6 +616,32 @@ html[data-bs-theme="light"] .evidence-unknown {
   font-size: 12px;
   margin-bottom: 18px;
 }
+.offline-example {
+  width: min(540px, 94vw);
+  max-height: 90dvh;
+  padding: clamp(14px, 3vw, 24px);
+  color: var(--tblr-body-color);
+  background: var(--tblr-body-bg);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 12px;
+}
+.offline-example::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.report-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.offline-example .card-title,
+.report-overview .card-title {
+  font-size: 20px;
+}
+@media (max-width: 950px) {
+  .report-overview {
+    grid-template-columns: 1fr;
+  }
+}
 .report-summary {
   padding: 25px;
   display: flex;
@@ -744,8 +770,7 @@ html[data-bs-theme="light"] .evidence-unknown {
 .unknown-list p {
   display: flex;
   gap: 9px;
-  font-size: 11px;
-  color: var(--safe-muted);
+  font-size: 13px;
   margin: 15px 0;
 }
 .unknown-list svg {
@@ -1236,7 +1261,6 @@ html[data-bs-theme="light"] .evidence-unknown {
 .finding h3 {
   font-size: 14px;
 }
-.unknown-list p,
 .how-footer,
 .probe-disclosure,
 .probe-disclosure button,
