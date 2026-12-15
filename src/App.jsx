@@ -172,16 +172,36 @@ function Unknowns() {
 }
 function OfflineExample() {
   const dialog = useRef(null);
+  const trigger = useRef(null);
+  useEffect(() => {
+    const syncExample = () => {
+      if (location.hash === "#example") {
+        if (!dialog.current.open) dialog.current.showModal();
+      } else if (dialog.current.open) {
+        dialog.current.close();
+      }
+    };
+    syncExample();
+    window.addEventListener("hashchange", syncExample);
+    return () => window.removeEventListener("hashchange", syncExample);
+  }, []);
+  function onClose() {
+    if (location.hash === "#example") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      trigger.current.focus();
+    }
+  }
   return (
     <>
       <button
         type="button"
         className="btn mt-3 align-self-start"
+        ref={trigger}
         onClick={() => dialog.current.showModal()}
       >
         Try offline example
       </button>
-      <dialog ref={dialog} className="offline-example" aria-labelledby="example-title">
+      <dialog ref={dialog} onClose={onClose} className="offline-example" aria-labelledby="example-title">
         <div className="d-flex justify-content-between align-items-center gap-2">
           <h3 id="example-title" className="m-0">Fictional WiFi report</h3>
           <button className="btn btn-sm" onClick={() => dialog.current.close()}>
@@ -189,7 +209,7 @@ function OfflineExample() {
           </button>
         </div>
         <p className="my-3">
-          These numbers are invented. No requests were sent to test your
+          <strong>Safe {VERSION}</strong> · These numbers are invented. No requests were sent to test your
           connection and nothing was added to your checks.
         </p>
         <div className="card finding-list mb-3">
@@ -307,6 +327,7 @@ export function App() {
   useEffect(() => {
     const handle = () => {
       if (location.hash === "#main") return;
+      if (location.hash === "#example") setSelected(null);
       setPage(startingPage());
       setMenuOpen(false);
       window.scrollTo(0, 0);

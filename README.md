@@ -2,7 +2,7 @@
 
 **Your WiFi welfare check.**
 
-[Open Safe](https://safe.alx21.chatgpt.site) · [User guide](docs/user-guide.md) · [Development guide](docs/development.md) · [Report a bug](https://github.com/agammann/safe/issues)
+[Open Safe](https://safe.alx21.chatgpt.site) · [Open the fictional café report](https://safe.alx21.chatgpt.site/#example) · [User guide](docs/user-guide.md) · [Development guide](docs/development.md) · [Report a bug](https://github.com/agammann/safe/issues)
 
 Download the [latest source release](https://github.com/agammann/safe/releases/latest). The hosted app is deployed separately. Check the sidebar for the version of the build you are using.
 
@@ -14,7 +14,7 @@ No installation, account, or API key is needed to use the public website.
 
 ## Use Safe
 
-In this checkout, choose **Try offline example** to read a fictional café report without testing your network. Once the app loads, the example works offline. It leaves your saved history and draft label alone. Choose **Close example** to return.
+Safe [1.0.3](CHANGELOG.md#103) introduced **Try offline example**. The link above opens the report directly on builds with this shortcut. If it opens the home screen, choose **Try offline example** there. The report shows the version you loaded and never tests your network. Once the app loads, the example works offline. It leaves your saved history and draft label alone. Choose **Close example** to return.
 
 For a real check, follow these steps.
 

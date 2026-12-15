@@ -1,8 +1,12 @@
 # Using Safe
 
-[Open Safe](https://safe.alx21.chatgpt.site) · [Back to the README](../README.md)
+[Open Safe](https://safe.alx21.chatgpt.site) · [Open the fictional café report](https://safe.alx21.chatgpt.site/#example) · [Back to the README](../README.md)
 
 Safe helps answer: **What can this WiFi see about me?** It combines a small browser connection check with privacy explanations. It does not inspect the router or other people on the network.
+
+## Preview a report
+
+The fictional café report shows the loaded Safe version and leaves your saved checks alone. If the link opens the WiFi check screen, look for **Try offline example**, available since Safe 1.0.3. Choose **Close example** or press Escape to return.
 
 ## Run your first check
 

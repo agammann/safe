@@ -63,7 +63,17 @@ try{
   return route.abort();
  });
  const demo=await offline.newPage();
- await demo.goto(url);
+ await demo.goto(url+'#example');
+ const linked=demo.getByRole('dialog',{name:'Fictional WiFi report'});
+ await linked.waitFor();
+ assert((await linked.innerText()).includes(`Safe ${version}`));
+ assert.match(await linked.innerText(),/Example café/);
+ await demo.keyboard.press('Escape');
+ await demo.waitForURL(url);
+ assert.equal(await demo.evaluate(()=>localStorage.getItem('safe.checks.v1')),null);
+ await demo.reload();
+ await demo.getByRole('button',{name:'Try offline example'}).waitFor();
+ assert.equal(await linked.isVisible(),false);
  assert.equal(await demo.locator('.version').textContent(),`Safe ${version}`);
  await offline.setOffline(true);
  await demo.getByLabel('Label this check').fill('Fictional draft');
