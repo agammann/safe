@@ -4,6 +4,8 @@
 
 [Open Safe](https://safe.alx21.chatgpt.site) · [Open the fictional café report](https://safe.alx21.chatgpt.site/#example) · [User guide](docs/user-guide.md) · [Development guide](docs/development.md) · [Report a bug](https://github.com/agammann/safe/issues)
 
+The fictional report shows **Example café · 3 of 3 requests completed**. Imagine three HTTPS requests using TLS 1.3 took 32, 48 and 70 ms. The median is 48 ms. These numbers are invented. Opening the example does not test your connection or save a check.
+
 Download the [latest source release](https://github.com/agammann/safe/releases/latest). The hosted app is deployed separately. Check the sidebar for the version of the build you are using.
 
 Safe helps you understand what your WiFi connection could reveal. Open the website, run a check, and get a plain language report based on three small HTTPS requests from your browser.
