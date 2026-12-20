@@ -216,11 +216,10 @@ function OfflineExample() {
           <Finding
             icon={IconLock}
             title="Example café · 3 of 3 requests completed"
-            summary="Imagine three HTTPS requests using TLS 1.3 took 32, 48 and 70 ms. The median is 48 ms."
+            summary="Imagine three HTTPS requests using TLS 1.3 took 32, 48 and 70 ms. The median is 48 ms. This is the middle request time. It does not measure WiFi speed or signal strength."
           >
-            The middle time describes only those requests. It cannot tell you
-            the WiFi signal strength or download speed. TLS protects the
-            contents in transit, but timing and traffic volume may be visible.
+            TLS protects the contents in transit, but timing and traffic
+            volume may be visible.
           </Finding>
         </div>
         <Unknowns />

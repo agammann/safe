@@ -82,8 +82,9 @@ try{
   await demo.setViewportSize({width,height:844});
   await openExample.press('Enter');
   const dialog=demo.getByRole('dialog',{name:'Fictional WiFi report'});
+  const summary=await dialog.locator('.finding-body > p').innerText();
+  assert.match(summary,/median is 48 ms\. This is the middle request time\. It does not measure WiFi speed or signal strength\./);
   await dialog.getByText('Why this matters').click();
-  assert.match(await dialog.innerText(),/median is 48 ms/);
   assert.equal(await dialog.locator('.unknown-list p').count(),4);
   assert.equal(await dialog.locator('.evidence-measured').count(),0);
   assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
