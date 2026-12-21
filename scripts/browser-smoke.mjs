@@ -42,6 +42,71 @@ const nav=async(page,label)=>{
  await page.locator('nav .side-link').filter({hasText:label}).click();
  await page.getByRole('heading',{name:label,exact:true}).waitFor();
 };
+async function checkTabSync(width){
+ const {context,page,count}=await pageFor();
+ try{
+  await page.setViewportSize({width,height:900});
+  const peer=await context.newPage();
+  peer.on('pageerror',e=>errors.push(e.message));
+  await peer.goto(url);
+  // Older schema 1 records may lack a cached summary and optional sample fields.
+  const legacy=['a','b','c','d','e'].map((id,i)=>({
+   id,label:'Demo '+id,schema:1,timestamp:'2026-01-0'+(5-i)+'T00:00:00Z',browser:{},
+   samples:Array(3).fill({ok:true,tls:'TLSv1.3',elapsedMs:(i+1)*10})
+  }));
+  const write=raw=>peer.evaluate(value=>localStorage.setItem('safe.checks.v1',value),raw);
+  const read=()=>page.evaluate(()=>localStorage.getItem('safe.checks.v1'));
+  const raw=JSON.stringify(legacy);
+  await write(raw);
+  await Promise.all([page.reload(),peer.reload()]);
+  await nav(peer,'Your checks');
+  await nav(page,'Compare checks');
+  const selects=page.locator('.compare-selectors select');
+  const pair=async(before,after,timing)=>{
+   assert.equal(await selects.first().inputValue(),before);
+   assert.equal(await selects.last().inputValue(),after);
+   assert((await page.locator('.finding-list').innerText()).includes(timing));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  };
+  const remove=async id=>{
+   await peer.getByRole('button',{name:new RegExp('^Remove Demo '+id+' from')}).click();
+   await selects.first().locator('option[value="'+id+'"]').waitFor({state:'detached'});
+  };
+  await selects.first().selectOption('c');
+  await selects.last().selectOption('e');
+  await pair('c','e','30 ms before · 50 ms after');
+  assert.equal(await read(),raw);
+  await remove('c');
+  await pair('b','e','20 ms before · 50 ms after');
+  await selects.first().selectOption('d');
+  await remove('e');
+  await pair('d','a','40 ms before · 10 ms after');
+  const remaining=await read();
+  assert.deepEqual(JSON.parse(remaining).map(check=>check.id),['a','b','d']);
+  await write('{bad');
+  await page.getByRole('status').filter({hasText:'unavailable'}).waitFor();
+  await pair('d','a','40 ms before · 10 ms after');
+  assert.equal(await read(),'{bad');
+  await run(page,'Fictional session check');
+  assert.equal(await read(),'{bad');
+  await nav(page,'Compare checks');
+  await pair('d','a','40 ms before · 10 ms after');
+  const restored=JSON.stringify([legacy[2],legacy[0],legacy[1],legacy[3]]);
+  await write(restored);
+  await selects.first().locator('option[value="c"]').waitFor({state:'attached'});
+  await pair('d','a','40 ms before · 10 ms after');
+  assert.equal(await read(),restored);
+  await nav(page,'Your checks');
+  await page.getByRole('button',{name:/^Remove Demo b from/}).click();
+  const undo=page.getByRole('button',{name:'Undo',exact:true});
+  await undo.waitFor();
+  await write('{bad');
+  await page.getByRole('status').filter({hasText:'unavailable'}).waitFor();
+  assert.equal(await undo.count(),0);
+  assert.equal(await read(),'{bad');
+  assert.equal(count(),3);
+ }finally{await context.close();}
+}
 try{
  const iconContext=await browser.newContext();
  const iconPage=await iconContext.newPage();const iconErrors=[],missingAssets=[];
@@ -131,6 +196,8 @@ try{
  assert.equal(await page.locator('.finding-list .evidence-measured').count(),2);
  assert.equal(await page.locator('.finding-list .evidence-unknown').count(),1);
  passed.push('Removing the selected Before report keeps the visible choices and comparison in sync');
+ for(const width of [1440,390,320])await checkTabSync(width);
+ passed.push('Two tabs preserve surviving comparison choices, legacy history and malformed updates at 1440/390/320');
  for(const raw of ['','{bad','x'.repeat(100001)]){
   const bad=await pageFor();await bad.page.evaluate(v=>localStorage.setItem('safe.checks.v1',v),raw);await bad.page.reload();
   await run(bad.page,'Fictional recovery');assert.equal(await bad.page.evaluate(()=>localStorage.getItem('safe.checks.v1')),raw);

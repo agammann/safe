@@ -41,7 +41,7 @@ For three successful samples, the middle duration is reported. With two successf
 3. Run another check.
 4. Open **Compare checks** and choose the **Before** and **After** reports. Choose two different reports.
 
-From a report, **Compare saved checks** puts that report in **After** and chooses a different report for **Before**. If you remove a selected report and at least two remain, Safe chooses a replacement.
+From a report, **Compare saved checks** puts that report in **After** and chooses a different report for **Before**. If a selected report is removed here or in another tab and at least two remain, Safe replaces the missing report and keeps the other selection.
 
 Safe shows both median request times side by side. To calculate the difference, subtract the before time from the after time. A negative result means the second check took less time. Timing is unavailable if either check had no successful requests. A timing difference can come from the browser, service, or internet connection and does not establish that a setting caused it.
 

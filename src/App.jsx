@@ -321,6 +321,7 @@ export function App() {
   const [revealed, setRevealed] = useState(false);
   const [beforeId, setBeforeId] = useState("");
   const [afterId, setAfterId] = useState("");
+  const { before, after } = selectComparison(checks, beforeId, afterId);
   const controller = useRef(null);
   const runningLock = useRef(false);
   useEffect(() => {
@@ -347,6 +348,7 @@ export function App() {
       try {
         if (event.storageArea !== localStorage) return;
       } catch { return; }
+      setUndo(null);
       const latest = readSaved();
       if (latest.error) { setNotice(latest.error); setStorageAvailable(false); return; }
       const next = reconcileChecks(checksRef.current, savedRef.current, latest.checks);
@@ -355,14 +357,17 @@ export function App() {
       setChecks(next);
       setStorageAvailable(true);
       setSelected((value) => next.find((check) => check.id === value?.id) || null);
-      setBeforeId("");
-      setAfterId("");
-      setUndo(null);
+      // Remember replacements too, so a later check cannot shift the visible pair.
+      if (page === "compare" && before && after) {
+        const pair = selectComparison(next, before.id, after.id);
+        setBeforeId(pair.before?.id || "");
+        setAfterId(pair.after?.id || "");
+      }
       setNotice("Saved checks changed in another tab.");
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [page, before, after]);
   useEffect(() => {
     const escape = (e) => {
       if (e.key === "Escape") setMenuOpen(false);
@@ -477,7 +482,6 @@ export function App() {
     setAfterId(selected.id);
     go("compare");
   }
-  const { before, after } = selectComparison(checks, beforeId, afterId);
   const comparison =
     before && after && before.id !== after.id
       ? compareChecks(before, after)

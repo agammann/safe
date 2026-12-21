@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.6
+
+- Keep the other report selected when another tab removes **Before** or **After**. If two or more reports remain, Safe replaces only the missing choice.
+- End the previous Undo opportunity even when another tab writes unreadable history. Safe leaves that history unchanged.
+
 ## 1.0.5
 
 - Open **Compare saved checks** from any report to compare it with a different saved check.
