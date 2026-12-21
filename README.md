@@ -16,7 +16,7 @@ No installation, account, or API key is needed to use the public website.
 
 ## Use Safe
 
-Safe [1.0.3](CHANGELOG.md#103) introduced **Try offline example**. The link above opens the report directly on builds with this shortcut. If it opens the home screen, choose **Try offline example** there. The report shows the version you loaded and never tests your network. Once the app loads, the example works offline. It leaves your saved history and draft label alone. Choose **Close example** to return.
+Safe [1.0.3](CHANGELOG.md#103) introduced **Try offline example**. Starting with [1.0.4](CHANGELOG.md#104), add `#example` to the app URL to open the report directly and see the loaded version. If the hosted link opens the home screen, choose **Try offline example** there. Once the app loads, the example works offline. It leaves your saved history and draft label alone. Choose **Close example** to return.
 
 For a real check, follow these steps.
 
@@ -96,6 +96,6 @@ If saved data is unreadable, Safe leaves the existing bytes alone and keeps new 
 
 ## Template and licensing
 
-Safe uses Tabler 1.7.4, Tabler Icons 3.51.0, and locally bundled Inter 5.3.0 fonts. The interface adapts [Tabler's sidebar dashboard](https://preview.tabler.io/layout-vertical.html) for WiFi checks.
+Safe uses Tabler 1.7.5, Tabler Icons 3.53.0, and locally bundled Inter 5.3.0 fonts. The interface adapts [Tabler's sidebar dashboard](https://preview.tabler.io/layout-vertical.html) for WiFi checks.
 
 Safe's original application code is available under the [MIT license](LICENSE). Third party components retain their own included [license notices](third-party/README.md).

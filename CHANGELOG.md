@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.4
+
+- Open the fictional café report directly with `#example` and see which Safe version is running. Closing the report removes the shortcut from the URL so a reload returns to the check screen.
+- See what the 48 ms median means beside the example result. It measures neither WiFi speed nor signal strength.
+- Correct the documented Tabler and Tabler Icons versions to match the bundled packages.
+
 ## 1.0.3
 
 - Try a fictional café report offline without running a network check or changing saved history.

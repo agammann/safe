@@ -6,7 +6,7 @@ Safe helps answer: **What can this WiFi see about me?** It combines a small brow
 
 ## Preview a report
 
-The fictional café report shows the loaded Safe version and leaves your saved checks alone. If the link opens the WiFi check screen, look for **Try offline example**, available since Safe 1.0.3. Choose **Close example** or press Escape to return.
+In Safe 1.0.4 and later, the `#example` link opens the fictional café report and shows the loaded version. The example leaves your saved checks alone. If the link opens the WiFi check screen, look for **Try offline example**, available since Safe 1.0.3. Choose **Close example** or press Escape to return.
 
 ## Run your first check
 
@@ -41,7 +41,7 @@ For three successful samples, the middle duration is reported. With two successf
 3. Run another check.
 4. Open **Compare checks** and choose the **Before** and **After** reports. Choose two different reports.
 
-The timing difference is the after check's reported duration minus the before check's. Negative means the after check took less time; positive means it took more time. Timing is unavailable if either check had no successful requests. A timing difference can come from the browser, service, or internet connection and does not establish that a setting caused it.
+Safe shows both median request times side by side. To calculate the difference, subtract the before time from the after time. A negative result means the second check took less time. Timing is unavailable if either check had no successful requests. A timing difference can come from the browser, service, or internet connection and does not establish that a setting caused it.
 
 IP comparison needs an address from both reports in the current page session. It becomes unavailable after reloading, or if an address changes within either check. Saved reports deliberately exclude addresses. A changed IP does not prove VPN coverage, and an unchanged IP does not prove that protection is absent.
 
