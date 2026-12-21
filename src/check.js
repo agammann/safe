@@ -31,7 +31,9 @@ export function parseTrace(text) {
     throw new Error("Response was not the expected HTTPS diagnostic");
   }
   return {
-    ip: fields.ip,
+    ip: fields.ip.includes(":")
+      ? new URL(`http://[${fields.ip}]/`).hostname.slice(1, -1)
+      : fields.ip,
     tls: fields.tls,
     sni: ["plaintext", "encrypted", "off"].includes(fields.sni)
       ? fields.sni

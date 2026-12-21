@@ -214,6 +214,13 @@ test("connection estimates such as 4g do not become a WiFi identity", () => {
   assert.equal(snapshot.connectionType, "unknown");
   assert.equal(snapshot.pageHttps, false);
 });
+test("equivalent IPv6 spellings do not signal a change", () => {
+  const sample = (ip) => ({ ...ok, ...parseTrace(trace.replace(ok.ip, ip)) });
+  const a = sample("2001:db8::1");
+  const b = sample("2001:0DB8:0:0:0:0:0:1");
+  assert.equal(summarize([a, b, a]).ipChangedDuringCheck, false);
+  assert.equal(compareChecks(makeCheck([a, a, a]), makeCheck([b, b, b])).ip, "unchanged");
+});
 test("compares IP observations without inferring VPN status", () => {
   const a = makeCheck(),
     b = makeCheck([
