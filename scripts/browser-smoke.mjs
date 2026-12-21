@@ -72,6 +72,25 @@ async function checkTabSync(width){
    await peer.getByRole('button',{name:new RegExp('^Remove Demo '+id+' from')}).click();
    await selects.first().locator('option[value="'+id+'"]').waitFor({state:'detached'});
   };
+  // The first visible pair counts even if neither selector was touched.
+  await pair('b','a','20 ms before · 10 ms after');
+  assert.equal(await read(),raw);
+  await nav(page,'Your checks');
+  await page.getByRole('button',{name:/^Remove Demo a from/}).click();
+  await nav(page,'Compare checks');
+  await pair('b','c','20 ms before · 30 ms after');
+  await page.getByRole('button',{name:'Undo',exact:true}).click();
+  await selects.first().locator('option[value="a"]').waitFor({state:'attached'});
+  await pair('b','c','20 ms before · 30 ms after');
+
+  // Replace Before while away, then reorder history without moving either choice.
+  await nav(page,'Your checks');
+  await write(JSON.stringify(legacy.slice(2).reverse()));
+  await page.getByRole('button',{name:/^Remove Demo b from/}).waitFor({state:'detached'});
+  await write(raw);
+  await page.getByRole('button',{name:/^Remove Demo b from/}).waitFor();
+  await nav(page,'Compare checks');
+  await pair('d','c','40 ms before · 30 ms after');
   await selects.first().selectOption('c');
   await selects.last().selectOption('e');
   await pair('c','e','30 ms before · 50 ms after');
@@ -197,7 +216,7 @@ try{
  assert.equal(await page.locator('.finding-list .evidence-unknown').count(),1);
  passed.push('Removing the selected Before report keeps the visible choices and comparison in sync');
  for(const width of [1440,390,320])await checkTabSync(width);
- passed.push('Two tabs preserve surviving comparison choices, legacy history and malformed updates at 1440/390/320');
+ passed.push('Local and remote changes preserve comparison choices across Undo, reordering and malformed updates at 1440/390/320');
  for(const raw of ['','{bad','x'.repeat(100001)]){
   const bad=await pageFor();await bad.page.evaluate(v=>localStorage.setItem('safe.checks.v1',v),raw);await bad.page.reload();
   await run(bad.page,'Fictional recovery');assert.equal(await bad.page.evaluate(()=>localStorage.getItem('safe.checks.v1')),raw);

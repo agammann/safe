@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.7
+
+- Keep **Before** and **After** in place when saved checks change. Removing one report replaces only that choice, even if you kept the default pair or left the comparison screen.
+
 ## 1.0.6
 
 - Keep the other report selected when another tab removes **Before** or **After**. If two or more reports remain, Safe replaces only the missing choice.

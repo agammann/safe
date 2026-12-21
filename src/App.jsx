@@ -319,9 +319,15 @@ export function App() {
   const [storageAvailable, setStorageAvailable] = useState(!initial.error);
   const [undo, setUndo] = useState(null);
   const [revealed, setRevealed] = useState(false);
-  const [beforeId, setBeforeId] = useState("");
-  const [afterId, setAfterId] = useState("");
+  const [{ beforeId, afterId }, setSelection] = useState({});
   const { before, after } = selectComparison(checks, beforeId, afterId);
+  // Remember defaults only once shown. Keep replacements in their slots even
+  // when history changes on another page or in another tab.
+  const comparing = page === "compare" && before && after;
+  if ((comparing || beforeId || afterId) &&
+      (beforeId !== before?.id || afterId !== after?.id)) {
+    setSelection({ beforeId: before?.id, afterId: after?.id });
+  }
   const controller = useRef(null);
   const runningLock = useRef(false);
   useEffect(() => {
@@ -357,17 +363,11 @@ export function App() {
       setChecks(next);
       setStorageAvailable(true);
       setSelected((value) => next.find((check) => check.id === value?.id) || null);
-      // Remember replacements too, so a later check cannot shift the visible pair.
-      if (page === "compare" && before && after) {
-        const pair = selectComparison(next, before.id, after.id);
-        setBeforeId(pair.before?.id || "");
-        setAfterId(pair.after?.id || "");
-      }
       setNotice("Saved checks changed in another tab.");
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [page, before, after]);
+  }, []);
   useEffect(() => {
     const escape = (e) => {
       if (e.key === "Escape") setMenuOpen(false);
@@ -450,8 +450,6 @@ export function App() {
   function clearChecks() {
     const error = commit((current) => { setUndo(current); return []; }, { resetUnreadable: true });
     setSelected(null);
-    setBeforeId("");
-    setAfterId("");
     setNotice(
       error || "Saved checks cleared. You can undo this until you leave this page.",
     );
@@ -478,8 +476,7 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function beginCompare() {
-    setBeforeId("");
-    setAfterId(selected.id);
+    setSelection({ afterId: selected.id });
     go("compare");
   }
   const comparison =
@@ -1141,10 +1138,7 @@ export function App() {
                       <select
                         className="form-select mt-2"
                         value={before?.id || ""}
-                        onChange={(e) => {
-                          setBeforeId(e.target.value);
-                          setAfterId(after.id);
-                        }}
+                        onChange={(e) => setSelection({ beforeId: e.target.value, afterId })}
                       >
                         {checks.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -1159,10 +1153,7 @@ export function App() {
                       <select
                         className="form-select mt-2"
                         value={after?.id || ""}
-                        onChange={(e) => {
-                          setBeforeId(before.id);
-                          setAfterId(e.target.value);
-                        }}
+                        onChange={(e) => setSelection({ beforeId, afterId: e.target.value })}
                       >
                         {checks.map((c) => (
                           <option key={c.id} value={c.id}>
