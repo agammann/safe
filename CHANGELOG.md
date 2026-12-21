@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.5
+
+- Open **Compare saved checks** from any report to compare it with a different saved check.
+- Keep the comparison in sync with the selectors when a selected check is removed.
+- Preserve an empty saved history value until you choose **Reset saved data** in **Privacy & data**. New checks remain available in the current session.
+
 ## 1.0.4
 
 - Open the fictional café report directly with `#example` and see which Safe version is running. Closing the report removes the shortcut from the URL so a reload returns to the check screen.

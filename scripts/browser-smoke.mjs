@@ -107,7 +107,31 @@ try{
  const download=await pending;const exported=fs.readFileSync(await download.path(),'utf8');
  assert(!exported.includes('203.0.113.10'));assert(!/"ip"\s*:/.test(exported));assert.equal(JSON.parse(exported).version,version);
  passed.push('Two controlled UI checks, same-session comparison, reload and real JSON download without addresses');
- for(const raw of ['{bad','x'.repeat(100001)]){
+ const page=normal.page;
+ await nav(page,'Your checks');
+ await page.getByRole('button',{name:'View report',exact:true}).last().click();
+ await page.getByRole('button',{name:'Compare saved checks',exact:true}).click();
+ const selectors=page.locator('.compare-selectors select');
+ await selectors.first().waitFor();
+ const selectedLabels=()=>selectors.evaluateAll(items=>items.map(item=>item.selectedOptions[0].textContent.split(' · ')[0]));
+ assert.deepEqual(await selectedLabels(),['Fictional after','Fictional before']);
+ assert.match(await page.locator('.finding-list').innerText(),/IP comparison is unavailable/);
+ await selectors.last().selectOption({index:0});
+ await page.getByText('Choose two different checks to compare.').waitFor();
+ await selectors.last().selectOption({index:1});
+ passed.push('An older report opens with a distinct comparison and deliberate duplicates still warn');
+ await page.setViewportSize({width:320,height:900});
+ await run(page,'Fictional newest');await nav(page,'Compare checks');
+ await selectors.last().selectOption({index:0});
+ await nav(page,'Your checks');
+ await page.getByRole('button',{name:/^Remove Fictional after from/}).click();
+ await nav(page,'Compare checks');
+ assert.deepEqual(await selectedLabels(),['Fictional before','Fictional newest']);
+ assert.match(await page.locator('.finding-list').innerText(),/IP comparison is unavailable/);
+ assert.equal(await page.locator('.finding-list .evidence-measured').count(),2);
+ assert.equal(await page.locator('.finding-list .evidence-unknown').count(),1);
+ passed.push('Removing the selected Before report keeps the visible choices and comparison in sync');
+ for(const raw of ['','{bad','x'.repeat(100001)]){
   const bad=await pageFor();await bad.page.evaluate(v=>localStorage.setItem('safe.checks.v1',v),raw);await bad.page.reload();
   await run(bad.page,'Fictional recovery');assert.equal(await bad.page.evaluate(()=>localStorage.getItem('safe.checks.v1')),raw);
   assert.match(await bad.page.getByRole('status').innerText(),/left unchanged/);await nav(bad.page,'Privacy & data');
@@ -115,7 +139,7 @@ try{
   await bad.page.getByRole('button',{name:'New check',exact:true}).click();await run(bad.page,'Fictional after reset');
   assert.equal(await bad.page.evaluate(()=>JSON.parse(localStorage.getItem('safe.checks.v1')).length),1);await bad.context.close();
  }
- passed.push('Corrupt and oversize saved bytes preserved until explicit reset, then saving recovers');
+ passed.push('Empty, corrupt and oversize saved bytes preserved until explicit reset, then saving recovers');
  const cancel=await pageFor('cancel');await cancel.page.getByRole('button',{name:'Check my WiFi',exact:true}).click();
  await cancel.page.getByRole('button',{name:'Cancel',exact:true}).click();await cancel.page.getByRole('status').filter({hasText:'Check cancelled'}).waitFor();
  assert.equal(await cancel.page.evaluate(()=>localStorage.getItem('safe.checks.v1')),null);await cancel.context.close();

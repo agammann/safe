@@ -9,6 +9,7 @@ import {
   runCheck,
   summarize,
   compareChecks,
+  selectComparison,
   snapshotBrowser,
   MAX_BYTES,
   PROBE_URL,
@@ -224,6 +225,23 @@ test("compares IP observations without inferring VPN status", () => {
   assert.equal(compareChecks(a, a).ip, "unchanged");
   assert.equal(compareChecks(a, b).vpn, undefined);
 });
+test("comparison defaults to distinct reports and keeps the opened report last", () => {
+  const newer = makeCheck(), older = makeCheck();
+  const checks = [newer, older];
+  assert.deepEqual(selectComparison(checks), { before: older, after: newer });
+  assert.deepEqual(selectComparison(checks, "", older.id), { before: newer, after: older });
+  assert.deepEqual(selectComparison(checks, newer.id, newer.id), { before: newer, after: newer });
+});
+
+test("comparison replaces missing selections while keeping surviving choices", () => {
+  const newest = makeCheck(), middle = makeCheck(), oldest = makeCheck();
+  const remaining = [newest, oldest];
+  assert.deepEqual(selectComparison(remaining, middle.id, newest.id), { before: oldest, after: newest });
+  assert.deepEqual(selectComparison(remaining, newest.id, middle.id), { before: newest, after: oldest });
+  assert.deepEqual(selectComparison(remaining, middle.id, oldest.id), { before: newest, after: oldest });
+  assert.deepEqual(selectComparison([oldest]), { before: undefined, after: oldest });
+});
+
 test("does not compare addresses when route changes within a check", () => {
   const b = makeCheck([ok, { ...ok, ip: "203.0.113.11" }, ok]);
   assert.equal(b.summary.ipChangedDuringCheck, true);
@@ -279,7 +297,8 @@ test("oversize saved data is refused before JSON parsing", () =>
   assert.ok(loadChecks({ getItem: () => "x".repeat(100001) }).error));
 
 test("unreadable saved bytes survive new reports until an explicit reset", () => {
-  for (const raw of ["{bad", "x".repeat(100001), JSON.stringify([makeCheck(), { schema: 900 }])]) {
+  assert.deepEqual(loadChecks(store()), { checks: [], error: null });
+  for (const raw of ["", "{bad", "x".repeat(100001), JSON.stringify([makeCheck(), { schema: 900 }])]) {
     const storage = store();
     storage.setItem(STORAGE_KEY, raw);
     const initial = loadChecks(storage).checks;

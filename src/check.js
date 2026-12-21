@@ -171,6 +171,17 @@ export async function runCheck({
   };
 }
 
+export function selectComparison(checks, beforeId, afterId) {
+  // Replace only missing selections. Choosing the same report twice is explicit.
+  const before = checks.find((check) => check.id === beforeId);
+  const after = checks.find((check) => check.id === afterId)
+    ?? checks.find((check) => check !== before);
+  return {
+    before: before ?? (checks[1] === after ? checks[0] : checks[1]),
+    after,
+  };
+}
+
 export function compareChecks(before, after) {
   const ipFor = (check) =>
     check.summary.ipChangedDuringCheck

@@ -22,7 +22,7 @@ import {
   IconRefresh,
   IconInfoCircle,
 } from "@tabler/icons-react";
-import { runCheck, snapshotBrowser, compareChecks } from "./check.js";
+import { runCheck, snapshotBrowser, selectComparison, compareChecks } from "./check.js";
 import {
   loadChecks,
   commitChecks,
@@ -473,12 +473,11 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function beginCompare() {
-    setBeforeId(checks[1]?.id || "");
-    setAfterId(selected?.id || checks[0]?.id || "");
+    setBeforeId("");
+    setAfterId(selected.id);
     go("compare");
   }
-  const before = checks.find((c) => c.id === (beforeId || checks[1]?.id));
-  const after = checks.find((c) => c.id === (afterId || checks[0]?.id));
+  const { before, after } = selectComparison(checks, beforeId, afterId);
   const comparison =
     before && after && before.id !== after.id
       ? compareChecks(before, after)
@@ -1138,7 +1137,10 @@ export function App() {
                       <select
                         className="form-select mt-2"
                         value={before?.id || ""}
-                        onChange={(e) => setBeforeId(e.target.value)}
+                        onChange={(e) => {
+                          setBeforeId(e.target.value);
+                          setAfterId(after.id);
+                        }}
                       >
                         {checks.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -1153,7 +1155,10 @@ export function App() {
                       <select
                         className="form-select mt-2"
                         value={after?.id || ""}
-                        onChange={(e) => setAfterId(e.target.value)}
+                        onChange={(e) => {
+                          setBeforeId(before.id);
+                          setAfterId(e.target.value);
+                        }}
                       >
                         {checks.map((c) => (
                           <option key={c.id} value={c.id}>

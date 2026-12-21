@@ -79,7 +79,7 @@ export function sanitizeCheck(check) {
 export function loadChecks(storage) {
   try {
     const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return { checks: [], error: null };
+    if (raw === null) return { checks: [], error: null };
     if (raw.length > MAX_STORAGE_BYTES)
       return {
         checks: [],
