@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.8
+
+- Checks and history comparisons now treat equivalent spellings of the same IPv6 address as unchanged.
+
 ## 1.0.7
 
 - Keep **Before** and **After** in place when saved checks change. Removing one report replaces only that choice, even if you kept the default pair or left the comparison screen.
