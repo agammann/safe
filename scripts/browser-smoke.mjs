@@ -167,7 +167,14 @@ try{
   await openExample.press('Enter');
   const dialog=demo.getByRole('dialog',{name:'Fictional WiFi report'});
   const summary=await dialog.locator('.finding-body > p').innerText();
-  assert.match(summary,/median is 48 ms\. This is the middle request time\. It does not measure WiFi speed or signal strength\./);
+  assert.match(summary,/median is 48 ms\. It reflects only completed requests\. It does not measure WiFi speed or signal strength\./);
+  await dialog.getByLabel('Fictional condition').selectOption('partial');
+  assert.match(await dialog.innerText(),/2 of 3 requests completed/);
+  assert.match(await dialog.innerText(),/median is 118 ms/);
+  await dialog.getByLabel('Fictional condition').selectOption('failed');
+  assert.match(await dialog.innerText(),/0 of 3 requests completed/);
+  assert.match(await dialog.innerText(),/There is no median or observed TLS version/);
+  await dialog.getByLabel('Fictional condition').selectOption('cafe');
   await dialog.getByText('Why this matters').click();
   assert.equal(await dialog.locator('.unknown-list p').count(),4);
   assert.equal(await dialog.locator('.evidence-measured').count(),0);

@@ -23,6 +23,7 @@ import {
   IconInfoCircle,
 } from "@tabler/icons-react";
 import { runCheck, snapshotBrowser, selectComparison, compareChecks } from "./check.js";
+import { exampleConditions, getExampleCondition } from "./example.js";
 import {
   loadChecks,
   commitChecks,
@@ -171,6 +172,8 @@ function Unknowns() {
   );
 }
 function OfflineExample() {
+  const [conditionId, setConditionId] = useState("cafe");
+  const condition = getExampleCondition(conditionId);
   const dialog = useRef(null);
   const trigger = useRef(null);
   useEffect(() => {
@@ -212,14 +215,24 @@ function OfflineExample() {
           <strong>Safe {VERSION}</strong> · These numbers are invented. No requests were sent to test your
           connection and nothing was added to your checks.
         </p>
-        <div className="card finding-list mb-3">
+        <label className="form-label" htmlFor="example-condition">Fictional condition</label>
+        <select className="form-select mb-3" id="example-condition" value={conditionId}
+          onChange={(event) => setConditionId(event.target.value)}>
+          {exampleConditions.map(({id, label}) => <option key={id} value={id}>{label}</option>)}
+        </select>
+        <div className="card finding-list mb-3" aria-live="polite">
           <Finding
             icon={IconLock}
-            title="Example café · 3 of 3 requests completed"
-            summary="Imagine three HTTPS requests using TLS 1.3 took 32, 48 and 70 ms. The median is 48 ms. This is the middle request time. It does not measure WiFi speed or signal strength."
+            title={condition.label + " · " + condition.summary.successful + " of 3 requests completed · HTTPS reachability and timing"}
+            summary={condition.summary.successful
+              ? "Imagine HTTPS requests using " + condition.tls.replace("TLSv", "TLS ") + " took " +
+                condition.times.map((time) => time === null ? "timed out" : time + " ms").join(", ") +
+                ". The median is " + condition.summary.medianMs + " ms. It reflects only completed requests. It does not measure WiFi speed or signal strength."
+              : "All three sample requests timed out. There is no median or observed TLS version. This does not prove WiFi is unsafe or that the whole internet is unavailable."}
           >
-            TLS protects the contents in transit, but timing and traffic
-            volume may be visible.
+            {condition.summary.successful
+              ? "TLS protects the contents in transit, but timing and traffic volume may be visible. Timeouts alone cannot establish why a request failed."
+              : "A service, browser, routing or connection problem could cause a timeout. No security conclusion follows from this fictional failure."}
           </Finding>
         </div>
         <Unknowns />
