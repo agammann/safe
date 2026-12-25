@@ -212,8 +212,10 @@ function OfflineExample() {
           </button>
         </div>
         <p className="my-3">
-          <strong>Safe {VERSION}</strong> · These numbers are invented. No requests were sent to test your
-          connection and nothing was added to your checks.
+          <strong>Safe {VERSION} · Interactive simulation</strong><br />
+          Change the fictional condition to explore invented timings and outcomes. This is not a
+          recorded network check. Real checks measure your connection and appear in your saved reports.
+          This simulation sends no test requests and adds nothing to your checks.
         </p>
         <label className="form-label" htmlFor="example-condition">Fictional condition</label>
         <select className="form-select mb-3" id="example-condition" value={conditionId}

@@ -152,6 +152,9 @@ try{
  await linked.waitFor();
  assert((await linked.innerText()).includes(`Safe ${version}`));
  assert.match(await linked.innerText(),/Example café/);
+ assert.match(await linked.innerText(),/Interactive simulation/);
+ assert.match(await linked.innerText(),/This is not a recorded network check/);
+ assert.match(await linked.innerText(),/This simulation sends no test requests and adds nothing to your checks/);
  await demo.keyboard.press('Escape');
  await demo.waitForURL(url);
  assert.equal(await demo.evaluate(()=>localStorage.getItem('safe.checks.v1')),null);

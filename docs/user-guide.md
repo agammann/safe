@@ -6,7 +6,7 @@ Safe helps answer: **What can this WiFi see about me?** It combines a small brow
 
 ## Preview a report
 
-In Safe 1.0.4 and later, the `#example` link opens the fictional café report and shows the loaded version. The example leaves your saved checks alone. If the link opens the WiFi check screen, look for **Try offline example**, available since Safe 1.0.3. Choose **Close example** or press Escape to return.
+In Safe 1.0.4 and later, the `#example` link opens the fictional café report and shows the loaded version. This interactive simulation lets you switch between fictional conditions. Its invented outcomes are not recorded network measurements; the example leaves your saved checks alone. If the link opens the WiFi check screen, look for **Try offline example**, available since Safe 1.0.3. Choose **Close example** or press Escape to return.
 
 ## Run your first check
 
