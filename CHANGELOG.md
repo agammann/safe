@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.9
+
+- Compare fictional network checks with measured reports clearly labeled.
+
 ## 1.0.8
 
 - Checks and history comparisons now treat equivalent spellings of the same IPv6 address as unchanged.
